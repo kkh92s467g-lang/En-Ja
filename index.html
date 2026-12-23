@@ -6,7 +6,8 @@
 <title>英語日語一起練 · 一句中文，四種說法</title>
 <meta name="description" content="輸入中文，同屏對照英語與日語的正式書面表達和日常口語表達，點擊喇叭即可朗讀。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%232b5cad'/%3E%3Crect x='38' width='26' height='64' rx='15' fill='%23bf4038'/%3E%3Cpath d='M38 0h8v64h-8z' fill='%23bf4038'/%3E%3Ctext x='19' y='42' font-family='Helvetica,Arial,sans-serif' font-size='24' font-weight='700' fill='%23fff' text-anchor='middle'%3EE%3C/text%3E%3Ctext x='50' y='42' font-family='Helvetica,Arial,sans-serif' font-size='24' font-weight='700' fill='%23fff' text-anchor='middle'%3EJ%3C/text%3E%3C/svg%3E">
-<style>:root {
+<style>
+:root {
   --paper: #f4f1ea;
   --card: #fffdfa;
   --ink: #1d1b18;
@@ -613,9 +614,18 @@ select:focus { border-color: #b9cbbf; }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }
+
 </style>
 </head>
 <body>
+<script>
+window.addEventListener('error', function (e) {
+  var d = document.createElement('div');
+  d.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#b3261e;color:#fff;padding:12px 14px;border-radius:10px;font:13px/1.5 system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.25)';
+  d.textContent = '頁面腳本出錯：' + (e.message || '未知錯誤') + '。請確認使用的是完整的 index.html（單檔即可執行）。';
+  document.body.appendChild(d);
+}, true);
+</script>
 <div class="shell">
 
   <header class="topbar">
@@ -724,8 +734,1352 @@ select:focus { border-color: #b9cbbf; }
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="#"></script>
-<script src="#"></script>
+<script>
+/* 句子庫：中文原句 + 英/日 正式（書面）與口語（日常）四種說法 */
+const CATEGORIES = [
+  { key: 'greet', name: '問候寒暄' },
+  { key: 'daily', name: '日常交流' },
+  { key: 'food', name: '餐廳點餐' },
+  { key: 'travel', name: '出行交通' },
+  { key: 'shop', name: '購物' },
+  { key: 'work', name: '工作商務' },
+  { key: 'feeling', name: '情感表達' },
+  { key: 'study', name: '學習校園' }
+];
+
+const SENTENCES = [
+  {
+    id: 'greet-1', cat: 'greet',
+    zh: '早上好，很高興見到你。',
+    en: { formal: 'Good morning. It is a pleasure to meet you.', casual: 'Morning! Great to meet you.' },
+    ja: { formal: 'おはようございます。お会いできてうれしいです。', casual: 'おはよう。会えてうれしいよ。' }
+  },
+  {
+    id: 'greet-2', cat: 'greet',
+    zh: '好久不見，你最近怎麼樣？',
+    en: { formal: 'It has been a long time. How have you been recently?', casual: 'Long time no see! How have you been lately?' },
+    ja: { formal: 'お久しぶりです。最近いかがお過ごしですか。', casual: '久しぶり。最近どう？' }
+  },
+  {
+    id: 'greet-3', cat: 'greet',
+    zh: '初次見面，請多關照。',
+    en: { formal: 'How do you do? I look forward to working with you.', casual: 'Nice to meet you! Hope we get along.' },
+    ja: { formal: 'はじめまして。どうぞよろしくお願いいたします。', casual: 'はじめまして。よろしくね。' }
+  },
+  {
+    id: 'greet-4', cat: 'greet',
+    zh: '謝謝你的幫助，真是幫了我大忙。',
+    en: { formal: 'Thank you for your assistance; it was of great help to me.', casual: 'Thanks for the help — it really saved me.' },
+    ja: { formal: 'ご協力いただき、誠にありがとうございます。大変助かりました。', casual: '手伝ってくれてありがとう。すごく助かったよ。' }
+  },
+  {
+    id: 'greet-5', cat: 'greet',
+    zh: '對不起，我來晚了。',
+    en: { formal: 'I apologize for arriving late.', casual: "Sorry I'm late." },
+    ja: { formal: '申し訳ありません。遅れてしまいました。', casual: 'ごめん、遅れた。' }
+  },
+  {
+    id: 'greet-6', cat: 'greet',
+    zh: '請慢走，路上小心。',
+    en: { formal: 'Please take care on your way home.', casual: 'Get home safe!' },
+    ja: { formal: 'お気をつけてお帰りください。', casual: '気をつけて帰ってね。' }
+  },
+  {
+    id: 'greet-7', cat: 'greet',
+    zh: '明天見。',
+    en: { formal: 'I look forward to seeing you tomorrow.', casual: 'See ya tomorrow!' },
+    ja: { formal: 'また明日お会いしましょう。', casual: 'また明日ね。' }
+  },
+  {
+    id: 'greet-8', cat: 'greet',
+    zh: '請保重身體。',
+    en: { formal: 'Please take good care of yourself.', casual: 'Take care of yourself!' },
+    ja: { formal: 'どうぞお体をお大切になさってください。', casual: '体に気をつけてね。' }
+  },
+
+  {
+    id: 'daily-1', cat: 'daily',
+    zh: '你能再說一遍嗎？',
+    en: { formal: 'Could you please repeat that?', casual: 'Can you say that again?' },
+    ja: { formal: 'もう一度おっしゃっていただけますか。', casual: 'もう一回言ってくれる？' }
+  },
+  {
+    id: 'daily-2', cat: 'daily',
+    zh: '我聽不懂，請說慢一點。',
+    en: { formal: 'I am afraid I do not understand. Could you speak a little more slowly?', casual: "I don't get it. Can you slow down?" },
+    ja: { formal: '恐れ入りますが、理解できません。もう少しゆっくりお話しいただけますか。', casual: 'わかんない。もっとゆっくり話して。' }
+  },
+  {
+    id: 'daily-3', cat: 'daily',
+    zh: '這個用日語怎麼說？',
+    en: { formal: 'How would one say this in Japanese?', casual: 'How do you say this in Japanese?' },
+    ja: { formal: 'これは日本語でどのように申しますか。', casual: 'これ、日本語でどう言うの？' }
+  },
+  {
+    id: 'daily-4', cat: 'daily',
+    zh: '我明白了，謝謝說明。',
+    en: { formal: 'I understand now. Thank you for the explanation.', casual: 'Got it, thanks for explaining.' },
+    ja: { formal: 'よくわかりました。ご説明ありがとうございます。', casual: 'なるほど、説明ありがとう。' }
+  },
+  {
+    id: 'daily-5', cat: 'daily',
+    zh: '請稍等，我確認一下。',
+    en: { formal: 'One moment, please. I will confirm that.', casual: 'Hang on, let me check.' },
+    ja: { formal: '少々お待ちください。確認いたします。', casual: 'ちょっと待って、確認するね。' }
+  },
+  {
+    id: 'daily-6', cat: 'daily',
+    zh: '沒關係，不用客氣。',
+    en: { formal: 'It is quite all right. Please do not concern yourself.', casual: "No worries, don't mention it." },
+    ja: { formal: '大丈夫ですよ。どうぞお気になさらないでください。', casual: '大丈夫だよ、気にしないで。' }
+  },
+  {
+    id: 'daily-7', cat: 'daily',
+    zh: '我今天有點忙，改天再聊。',
+    en: { formal: 'I am somewhat busy today; let us talk another time.', casual: "I'm kinda busy today — let's catch up later." },
+    ja: { formal: '本日は少し立て込んでおりますので、また改めてお話しさせてください。', casual: '今日はちょっと忙しいから、また今度話そう。' }
+  },
+  {
+    id: 'daily-8', cat: 'daily',
+    zh: '你覺得怎麼樣？',
+    en: { formal: 'What is your opinion on this?', casual: 'What do you think?' },
+    ja: { formal: 'どのようにお考えですか。', casual: 'どう思う？' }
+  },
+
+  {
+    id: 'food-1', cat: 'food',
+    zh: '我要一份這個，謝謝。',
+    en: { formal: 'I would like to order this one, please.', casual: "I'll have this one, thanks." },
+    ja: { formal: 'こちらを一つお願いいたします。', casual: 'これ一つください。' }
+  },
+  {
+    id: 'food-2', cat: 'food',
+    zh: '請問有中文菜單嗎？',
+    en: { formal: 'Excuse me, do you have a menu in Chinese?', casual: 'Hey, got a Chinese menu?' },
+    ja: { formal: 'すみません、中国語のメニューはございますか。', casual: '中国語のメニューある？' }
+  },
+  {
+    id: 'food-3', cat: 'food',
+    zh: '請不要放香菜。',
+    en: { formal: 'I would prefer it without cilantro, if possible.', casual: 'No cilantro, please.' },
+    ja: { formal: 'パクチーは入れないでいただけますか。', casual: 'パクチー抜きでお願い。' }
+  },
+  {
+    id: 'food-4', cat: 'food',
+    zh: '這道菜很辣嗎？',
+    en: { formal: 'Is this dish very spicy?', casual: 'Is this super spicy?' },
+    ja: { formal: 'このお料理はとても辛いでしょうか。', casual: 'これ、すごく辛い？' }
+  },
+  {
+    id: 'food-5', cat: 'food',
+    zh: '買單，謝謝。',
+    en: { formal: 'May I have the bill, please?', casual: 'Can I get the check?' },
+    ja: { formal: 'お会計をお願いいたします。', casual: 'お会計お願い。' }
+  },
+  {
+    id: 'food-6', cat: 'food',
+    zh: '味道非常好，我很滿意。',
+    en: { formal: 'The food was excellent; I am very satisfied.', casual: 'This is delicious — I love it.' },
+    ja: { formal: 'とてもおいしゅうございました。大満足です。', casual: 'すごくおいしい、大満足。' }
+  },
+  {
+    id: 'food-7', cat: 'food',
+    zh: '請再給我一杯水。',
+    en: { formal: 'Could I have another glass of water, please?', casual: 'One more water, please.' },
+    ja: { formal: 'お水をもう一杯いただけますか。', casual: '水もう一杯ちょうだい。' }
+  },
+  {
+    id: 'food-8', cat: 'food',
+    zh: '我對花生過敏。',
+    en: { formal: 'I am allergic to peanuts, so I must be careful.', casual: "I'm allergic to peanuts." },
+    ja: { formal: 'ピーナッツアレルギーがございます。', casual: 'ピーナッツアレルギーなんだ。' }
+  },
+
+  {
+    id: 'travel-1', cat: 'travel',
+    zh: '請問車站怎麼走？',
+    en: { formal: 'Excuse me, how do I get to the station?', casual: 'Hey, how do I get to the station?' },
+    ja: { formal: 'すみません、駅へはどう行けばよろしいでしょうか。', casual: '駅ってどう行くの？' }
+  },
+  {
+    id: 'travel-2', cat: 'travel',
+    zh: '到機場需要多長時間？',
+    en: { formal: 'How long does it take to reach the airport?', casual: 'How long does it take to get to the airport?' },
+    ja: { formal: '空港までどのくらい時間がかかりますか。', casual: '空港までどれくらいかかる？' }
+  },
+  {
+    id: 'travel-3', cat: 'travel',
+    zh: '這趟車到東京嗎？',
+    en: { formal: 'Does this train go to Tokyo?', casual: 'Is this train going to Tokyo?' },
+    ja: { formal: 'この電車は東京に行きますか。', casual: 'この電車、東京行く？' }
+  },
+  {
+    id: 'travel-4', cat: 'travel',
+    zh: '我想訂一張明天去大阪的票。',
+    en: { formal: 'I would like to reserve a ticket to Osaka for tomorrow.', casual: 'I want to book a ticket to Osaka for tomorrow.' },
+    ja: { formal: '明日の大阪行きの切符を一枚予約したいのですが。', casual: '明日の大阪行きの切符、一枚取りたいんだけど。' }
+  },
+  {
+    id: 'travel-5', cat: 'travel',
+    zh: '我迷路了，能幫我一下嗎？',
+    en: { formal: 'I appear to be lost. Could you assist me?', casual: "I'm lost — can you help me?" },
+    ja: { formal: '道に迷ってしまいました。お助けいただけますか。', casual: '道に迷っちゃった。助けてくれる？' }
+  },
+  {
+    id: 'travel-6', cat: 'travel',
+    zh: '請在這裡停車。',
+    en: { formal: 'Please stop the car here.', casual: 'Stop here, please.' },
+    ja: { formal: 'ここで停めていただけますか。', casual: 'ここで止めて。' }
+  },
+  {
+    id: 'travel-7', cat: 'travel',
+    zh: '末班車是幾點？',
+    en: { formal: 'What time is the last train?', casual: "When's the last train?" },
+    ja: { formal: '終電は何時でしょうか。', casual: '終電って何時？' }
+  },
+  {
+    id: 'travel-8', cat: 'travel',
+    zh: '我坐錯了車。',
+    en: { formal: 'I am afraid I have taken the wrong train.', casual: 'Oops, I got on the wrong train.' },
+    ja: { formal: '間違った電車に乗ってしまいました。', casual: '電車、間違えて乗っちゃった。' }
+  },
+
+  {
+    id: 'shop-1', cat: 'shop',
+    zh: '這個多少錢？',
+    en: { formal: 'How much does this cost?', casual: 'How much is this?' },
+    ja: { formal: 'こちらはおいくらでしょうか。', casual: 'これ、いくら？' }
+  },
+  {
+    id: 'shop-2', cat: 'shop',
+    zh: '可以試穿嗎？',
+    en: { formal: 'May I try this on?', casual: 'Can I try this on?' },
+    ja: { formal: '試着してもよろしいでしょうか。', casual: '試着していい？' }
+  },
+  {
+    id: 'shop-3', cat: 'shop',
+    zh: '有別的顏色嗎？',
+    en: { formal: 'Do you have this in another color?', casual: 'Got any other colors?' },
+    ja: { formal: 'ほかの色はございますか。', casual: '他の色ある？' }
+  },
+  {
+    id: 'shop-4', cat: 'shop',
+    zh: '太貴了，能便宜一點嗎？',
+    en: { formal: 'That is rather expensive. Would a discount be possible?', casual: "That's pricey — any chance of a discount?" },
+    ja: { formal: '少々お高いので、もう少しお安くなりませんでしょうか。', casual: '高すぎるよ。ちょっと安くしてくれない？' }
+  },
+  {
+    id: 'shop-5', cat: 'shop',
+    zh: '我刷卡可以嗎？',
+    en: { formal: 'May I pay by credit card?', casual: 'Can I pay by card?' },
+    ja: { formal: 'クレジットカードでお支払いしてもよろしいでしょうか。', casual: 'カードで払える？' }
+  },
+  {
+    id: 'shop-6', cat: 'shop',
+    zh: '請幫我包起來。',
+    en: { formal: 'Could you please wrap it for me?', casual: 'Can you wrap it up for me?' },
+    ja: { formal: '包装をお願いできますでしょうか。', casual: '包んでくれる？' }
+  },
+  {
+    id: 'shop-7', cat: 'shop',
+    zh: '我只是看看，謝謝。',
+    en: { formal: 'I am just looking, thank you.', casual: 'Just looking, thanks.' },
+    ja: { formal: '見ているだけです。ありがとうございます。', casual: '見てるだけだよ、ありがとう。' }
+  },
+  {
+    id: 'shop-8', cat: 'shop',
+    zh: '我想退貨，可以嗎？',
+    en: { formal: 'I would like to return this item. Is that acceptable?', casual: 'I want to return this — is that okay?' },
+    ja: { formal: 'こちらの商品を返品したいのですが、よろしいでしょうか。', casual: 'これ、返品したいんだけどいい？' }
+  },
+
+  {
+    id: 'work-1', cat: 'work',
+    zh: '麻煩您確認一下附件。',
+    en: { formal: 'Please review the attached file at your convenience.', casual: 'Take a look at the attachment when you can.' },
+    ja: { formal: 'お手数ですが、添付ファイルをご確認ください。', casual: '添付ファイル、確認しておいてね。' }
+  },
+  {
+    id: 'work-2', cat: 'work',
+    zh: '會議改到下午三點。',
+    en: { formal: 'The meeting has been rescheduled to 3 p.m.', casual: "The meeting's moved to 3 p.m." },
+    ja: { formal: '会議は午後三時に変更となりました。', casual: '会議は午後三時に変更になったよ。' }
+  },
+  {
+    id: 'work-3', cat: 'work',
+    zh: '感謝您一直以來的支持。',
+    en: { formal: 'Thank you for your continued support.', casual: 'Thanks for always supporting us.' },
+    ja: { formal: 'いつもご支援いただき、厚く御礼申し上げます。', casual: 'いつも応援してくれてありがとう。' }
+  },
+  {
+    id: 'work-4', cat: 'work',
+    zh: '這個方案還需要再討論。',
+    en: { formal: 'This proposal requires further discussion.', casual: 'We need to talk about this plan again.' },
+    ja: { formal: 'この案につきましては、改めてご議論いただく必要がございます。', casual: 'この案、もう一回話し合う必要があるね。' }
+  },
+  {
+    id: 'work-5', cat: 'work',
+    zh: '我下週會給您答覆。',
+    en: { formal: 'I will provide you with an answer next week.', casual: "I'll get back to you next week." },
+    ja: { formal: '来週、ご回答を申し上げます。', casual: '来週返事するね。' }
+  },
+  {
+    id: 'work-6', cat: 'work',
+    zh: '抱歉回覆晚了。',
+    en: { formal: 'I apologize for the delayed reply.', casual: 'Sorry for the late reply.' },
+    ja: { formal: 'ご返信が遅くなり、申し訳ございません。', casual: '返事が遅くなってごめん。' }
+  },
+  {
+    id: 'work-7', cat: 'work',
+    zh: '我們期待與貴公司合作。',
+    en: { formal: 'We look forward to cooperating with your company.', casual: "We're looking forward to working with you." },
+    ja: { formal: '貴社とお取引できますことを心待ちにしております。', casual: 'そちらと一緒に仕事できるの、楽しみにしてるよ。' }
+  },
+  {
+    id: 'work-8', cat: 'work',
+    zh: '這個價格可以商量嗎？',
+    en: { formal: 'Would the price be negotiable?', casual: 'Is the price flexible?' },
+    ja: { formal: 'お価格についてご相談の余地はございますか。', casual: 'この値段、相談できる？' }
+  },
+
+  {
+    id: 'feeling-1', cat: 'feeling',
+    zh: '我很高興能和你一起工作。',
+    en: { formal: 'I am delighted to be working with you.', casual: "I'm really glad we're working together." },
+    ja: { formal: 'ご一緒にお仕事ができ、大変うれしく存じます。', casual: '一緒に働けてすごくうれしいよ。' }
+  },
+  {
+    id: 'feeling-2', cat: 'feeling',
+    zh: '別擔心，一切都會好的。',
+    en: { formal: 'Please do not worry; everything will turn out well.', casual: "Don't worry — everything'll be fine." },
+    ja: { formal: 'ご安心ください。すべてうまくいきます。', casual: '心配しないで。全部うまくいくよ。' }
+  },
+  {
+    id: 'feeling-3', cat: 'feeling',
+    zh: '我真的很感謝你。',
+    en: { formal: 'I am truly grateful to you.', casual: 'I really appreciate it.' },
+    ja: { formal: '心より感謝申し上げます。', casual: '本当にありがとう。' }
+  },
+  {
+    id: 'feeling-4', cat: 'feeling',
+    zh: '太可惜了。',
+    en: { formal: 'That is truly a pity.', casual: "That's such a bummer." },
+    ja: { formal: 'まことに残念でございます。', casual: '残念だね、ほんとに。' }
+  },
+  {
+    id: 'feeling-5', cat: 'feeling',
+    zh: '加油，我支持你。',
+    en: { formal: 'I wish you the very best of luck.', casual: "You got this — I'm rooting for you!" },
+    ja: { formal: '心より応援しております。', casual: '頑張って、応援してるよ。' }
+  },
+  {
+    id: 'feeling-6', cat: 'feeling',
+    zh: '我有點緊張。',
+    en: { formal: 'I am feeling somewhat nervous.', casual: "I'm a little nervous." },
+    ja: { formal: '少し緊張しております。', casual: 'ちょっと緊張してる。' }
+  },
+  {
+    id: 'feeling-7', cat: 'feeling',
+    zh: '見到你真開心。',
+    en: { formal: 'It is a great pleasure to see you.', casual: 'So good to see you!' },
+    ja: { formal: 'お会いできて大変うれしく思います。', casual: '会えてめっちゃうれしい。' }
+  },
+  {
+    id: 'feeling-8', cat: 'feeling',
+    zh: '我相信你能做到。',
+    en: { formal: 'I am confident that you will succeed.', casual: 'I know you can do it.' },
+    ja: { formal: 'あなたならきっとできると信じております。', casual: 'できると信じてるよ。' }
+  },
+
+  {
+    id: 'study-1', cat: 'study',
+    zh: '請再說一次這個詞的發音。',
+    en: { formal: 'Could you pronounce this word once more?', casual: 'Say this word one more time?' },
+    ja: { formal: 'この単語の発音をもう一度お願いできますか。', casual: 'この単語、もう一回発音して。' }
+  },
+  {
+    id: 'study-2', cat: 'study',
+    zh: '這個語法點我不太明白。',
+    en: { formal: 'I do not quite understand this grammar point.', casual: "I'm not really getting this grammar point." },
+    ja: { formal: 'この文法事項がよく理解できません。', casual: 'この文法、いまいちわからない。' }
+  },
+  {
+    id: 'study-3', cat: 'study',
+    zh: '我想提高口語水平。',
+    en: { formal: 'I would like to improve my speaking ability.', casual: 'I want to get better at speaking.' },
+    ja: { formal: '会話力を向上させたいと考えております。', casual: '話すの、うまくなりたいな。' }
+  },
+  {
+    id: 'study-4', cat: 'study',
+    zh: '今天的作業是什麼？',
+    en: { formal: "What is today's assignment?", casual: "What's the homework today?" },
+    ja: { formal: '本日の課題は何でしょうか。', casual: '今日の宿題、何？' }
+  },
+  {
+    id: 'study-5', cat: 'study',
+    zh: '我可以借這本書嗎？',
+    en: { formal: 'May I borrow this book?', casual: 'Can I borrow this book?' },
+    ja: { formal: 'こちらの本をお借りしてもよろしいでしょうか。', casual: 'この本、借りていい？' }
+  },
+  {
+    id: 'study-6', cat: 'study',
+    zh: '考試難不難？',
+    en: { formal: 'Is the examination difficult?', casual: 'Is the test hard?' },
+    ja: { formal: '試験は難しいでしょうか。', casual: 'テストって難しい？' }
+  },
+  {
+    id: 'study-7', cat: 'study',
+    zh: '我們一起復習吧。',
+    en: { formal: 'Shall we review the material together?', casual: "Let's study together." },
+    ja: { formal: '一緒に復習いたしましょう。', casual: '一緒に復習しよう。' }
+  },
+  {
+    id: 'study-8', cat: 'study',
+    zh: '我每天練習三十分鐘。',
+    en: { formal: 'I practice for thirty minutes every day.', casual: 'I practice 30 minutes a day.' },
+    ja: { formal: '毎日三十分練習しております。', casual: '毎日三十分練習してる。' }
+  }
+];
+
+</script>
+<script>
+(function () {
+  'use strict';
+
+  const LS_KEY = 'ejp-state-v1';
+  const SPEAKER_SVG =
+    '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' +
+    '<path d="M11 5 6.6 8.9H3.2v6.2h3.4L11 19V5Z"/><path d="M15.2 8.6a4.6 4.6 0 0 1 0 6.8"/>' +
+    '<path d="M18 6.2a8.4 8.4 0 0 1 0 11.6"/></svg>';
+
+  const state = {
+    cat: 'all',
+    q: '',
+    practice: false,
+    favOnly: false,
+    rate: 1,
+    ttsMode: 'auto',
+    voice: { en: '', ja: '', zh: '' },
+    favs: []
+  };
+
+  /* ---------------- 持久化 ---------------- */
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(LS_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (typeof saved.rate === 'number') state.rate = saved.rate;
+      if (saved.ttsMode) state.ttsMode = saved.ttsMode;
+      if (saved.voice) Object.assign(state.voice, saved.voice);
+      if (Array.isArray(saved.favs)) state.favs = saved.favs;
+      if (typeof saved.practice === 'boolean') state.practice = saved.practice;
+    } catch (e) { /* 忽略損壞的本地數據 */ }
+  }
+  function saveState() {
+    try {
+      localStorage.setItem(LS_KEY, JSON.stringify({
+        rate: state.rate, ttsMode: state.ttsMode, voice: state.voice, favs: state.favs, practice: state.practice
+      }));
+    } catch (e) { /* 隱私模式下可能不可寫 */ }
+  }
+
+  /* ---------------- 工具 ---------------- */
+  const $ = (sel, root) => (root || document).querySelector(sel);
+  const $$ = (sel, root) => Array.prototype.slice.call((root || document).querySelectorAll(sel));
+
+  function escapeHTML(str) {
+    return String(str).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  let toastTimer = null;
+  function toast(msg) {
+    const el = $('#toast');
+    el.textContent = msg;
+    el.classList.add('is-show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('is-show'), 2600);
+  }
+
+  const catName = {};
+  CATEGORIES.forEach(c => { catName[c.key] = c.name; });
+
+  /* ---------------- 語音朗讀 ---------------- */
+  const LANG = { en: 'en-US', ja: 'ja-JP', zh: 'zh-CN' };
+  let voices = [];
+
+  function hasSynth() {
+    return 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+  }
+
+  function baseOf(lang) {
+    return String(lang || '').slice(0, 2).toLowerCase();
+  }
+
+  function voicesFor(lang) {
+    const base = baseOf(lang);
+    return voices.filter(v => String(v.lang || '').toLowerCase().replace('_', '-').slice(0, 2) === base);
+  }
+
+  function pickVoice(lang) {
+    const base = baseOf(lang);
+    const list = voicesFor(lang);
+    const chosen = state.voice[base];
+    if (chosen) {
+      const hit = list.find(v => (v.voiceURI || v.name) === chosen);
+      if (hit) return hit;
+    }
+    if (!list.length) return null;
+    // 優先本地語音，其次名稱中含 Natural / Google 的較自然音色
+    const local = list.filter(v => v.localService);
+    const pool = local.length ? local : list;
+    const nice = pool.find(v => /natural|google|premium|enhanced/i.test(v.name));
+    return nice || pool[0];
+  }
+
+  function refreshVoices() {
+    if (!hasSynth()) {
+      $('#voiceNote').textContent = '當前瀏覽器不支持語音朗讀，可嘗試 Chrome / Edge / Safari。';
+      return;
+    }
+    voices = window.speechSynthesis.getVoices() || [];
+    fillVoiceSelect('voiceEn', 'en', '自動（推薦）');
+    fillVoiceSelect('voiceJa', 'ja', '自動（推薦）');
+    fillVoiceSelect('voiceZh', 'zh', '自動（推薦）');
+    const counts = ['en', 'ja', 'zh'].map(b => langName(b) + ' ' + voicesFor(LANG[b]).length);
+    const zero = ['en', 'ja', 'zh'].filter(b => !voicesFor(LANG[b]).length).map(langName);
+    $('#voiceNote').textContent = voices.length
+      ? '檢測到語音：' + counts.join(' · ') +
+        (zero.length
+          ? '；缺少' + zero.join('、') + '語音，會自動改用在線朗讀，也可在系統裡安裝對應語音包。'
+          : '。若點喇叭無聲，會自動改用在線語音（需可訪問 Google）。')
+      : '未檢測到語音包，將改用在線朗讀。也可安裝系統語音：Windows「設置 → 時間和語言 → 語言 → 添加語言」，macOS「系統設置 → 輔助功能 → 朗讀內容 → 系統聲音」。';
+  }
+
+  function fillVoiceSelect(id, base, autoLabel) {
+    const sel = $('#' + id);
+    const list = voicesFor(LANG[base]);
+    const keep = state.voice[base] || '';
+    sel.innerHTML = '<option value="">' + autoLabel + '</option>' +
+      list.map(v => {
+        const idv = v.voiceURI || v.name;
+        return '<option value="' + escapeHTML(idv) + '">' + escapeHTML(v.name) + ' · ' + escapeHTML(v.lang) + '</option>';
+      }).join('');
+    sel.value = list.some(v => (v.voiceURI || v.name) === keep) ? keep : '';
+  }
+
+  let lastBtn = null;
+  let watchdogTimer = null;
+  let currentUtterance = null;
+  let audioEl = null;
+  let speechToken = 0;
+
+  function clearSpeaking() {
+    if (lastBtn) lastBtn.classList.remove('is-speaking');
+    lastBtn = null;
+  }
+
+  function langName(base) {
+    return base === 'ja' ? '日語' : base === 'en' ? '英語' : '中文';
+  }
+
+  // 在線朗讀兜底：瀏覽器沒有對應語音包時用音頻標籤播放
+  function onlineTTS(text, langTag, token, finish, onFail) {
+    const base = baseOf(langTag);
+    const tl = base === 'zh' ? 'zh-CN' : base;
+    const url = 'https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=' +
+      encodeURIComponent(tl) + '&q=' + encodeURIComponent(text.slice(0, 190));
+    let audio;
+    try {
+      audio = new Audio(url);
+    } catch (e) {
+      onFail();
+      return;
+    }
+    audioEl = audio;
+    let settled = false;
+    const fail = () => {
+      if (settled) return;
+      settled = true;
+      if (token !== speechToken) return;
+      onFail();
+    };
+    audio.onended = () => {
+      settled = true;
+      if (token === speechToken) finish();
+    };
+    audio.onerror = fail;
+    const p = audio.play();
+    if (p && p.catch) p.catch(fail);
+    setTimeout(() => {
+      if (!settled && (!audio.duration || audio.currentTime === 0)) fail();
+    }, 4000);
+  }
+
+  function speak(text, lang, btn, onDone) {
+    if (!text) return;
+    const langTag = LANG[baseOf(lang)] || lang;
+    const base = baseOf(langTag);
+    const synth = hasSynth() ? window.speechSynthesis : null;
+    const token = ++speechToken;
+
+    // 打斷上一句
+    if (synth && (synth.speaking || synth.pending)) {
+      try { synth.cancel(); } catch (e) { /* 忽略 */ }
+    }
+    if (audioEl) {
+      try { audioEl.pause(); } catch (e) { /* 忽略 */ }
+      audioEl = null;
+    }
+    clearTimeout(watchdogTimer);
+    clearSpeaking();
+    if (btn) { btn.classList.add('is-speaking'); lastBtn = btn; }
+
+    const finish = () => {
+      if (token !== speechToken) return;
+      clearTimeout(watchdogTimer);
+      if (btn) btn.classList.remove('is-speaking');
+      if (lastBtn === btn) lastBtn = null;
+      if (onDone) onDone();
+    };
+
+    let fellBack = false;
+    const fallback = () => {
+      if (fellBack || token !== speechToken) return;
+      fellBack = true;
+      if (state.ttsMode === 'system') {
+        finish();
+        toast('系統沒有可用的' + langName(base) + '語音，可在設置裡把「朗讀方式」改為「自動」或「在線」');
+        return;
+      }
+      onlineTTS(text, langTag, token, finish, () => {
+        finish();
+        toast('朗讀失敗：系統缺少' + langName(base) + '語音包，在線語音也沒連上。可在系統「語言與語音」裡安裝後刷新頁面');
+      });
+    };
+
+    if (!synth || state.ttsMode === 'online') {
+      onlineTTS(text, langTag, token, finish, () => {
+        finish();
+        toast('朗讀失敗：沒有可用的語音，請檢查網絡或改用 Chrome / Edge');
+      });
+      return;
+    }
+
+    // 語音列表已加載但缺這門語言，直接走在線，省掉等待
+    if (voices.length > 0 && voicesFor(langTag).length === 0) {
+      fallback();
+      return;
+    }
+
+    const start = () => {
+      if (token !== speechToken) return;
+      let started = false;
+      try {
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = langTag;
+        u.rate = state.rate;
+        u.pitch = 1;
+        const v = pickVoice(langTag);
+        if (v) u.voice = v;
+        u.onstart = () => { started = true; };
+        u.onend = finish;
+        u.onerror = ev => {
+          const err = ev && ev.error;
+          if (err === 'interrupted' || err === 'canceled' || err === 'cancelled') return;
+          fallback();
+        };
+        currentUtterance = u; // 保持引用，避免 Chrome 回收後不發聲
+        synth.speak(u);
+        synth.resume();
+      } catch (e) {
+        fallback();
+        return;
+      }
+      clearTimeout(watchdogTimer);
+      watchdogTimer = setTimeout(() => {
+        if (token !== speechToken) return;
+        if (!started && !synth.speaking) fallback();
+      }, 700);
+      setTimeout(() => {
+        if (token === speechToken && !started) {
+          try { synth.cancel(); } catch (e) { /* 忽略 */ }
+          fallback();
+        }
+      }, 1700);
+    };
+
+    // Chrome 在 cancel() 之後立刻 speak() 有概率不發聲，稍作延時
+    if (synth.speaking || synth.pending) setTimeout(start, 140);
+    else start();
+  }
+
+  /* ---------------- 句子庫渲染 ---------------- */
+  function filteredList() {
+    const q = state.q.trim().toLowerCase();
+    return SENTENCES.filter(s => {
+      if (state.cat !== 'all' && s.cat !== state.cat) return false;
+      if (state.favOnly && state.favs.indexOf(s.id) === -1) return false;
+      if (!q) return true;
+      return (s.zh + ' ' + s.en.formal + ' ' + s.en.casual + ' ' + s.ja.formal + ' ' + s.ja.casual)
+        .toLowerCase().indexOf(q) !== -1;
+    });
+  }
+
+  function similarSentences(text) {
+    const chars = Array.from(new Set(text.replace(/[，。？！、,.?!\s]/g, '')));
+    if (!chars.length) return [];
+    const scored = SENTENCES.map(s => {
+      let hit = 0;
+      chars.forEach(c => { if (s.zh.indexOf(c) !== -1) hit++; });
+      return { s: s, hit: hit, ratio: hit / chars.length };
+    }).filter(x => x.hit >= 2 && x.ratio >= 0.4);
+    scored.sort((a, b) => b.ratio - a.ratio || b.hit - a.hit);
+    return scored.slice(0, 3).map(x => x.s);
+  }
+
+  function rowHTML(lang, level, sid, field, text, noHide) {
+    const hidden = state.practice && !noHide ? ' is-hidden' : '';
+    return '<div class="row">' +
+      '<span class="lv ' + level + '">' + (level === 'formal' ? '正式' : '口語') + '</span>' +
+      '<p class="txt' + hidden + '" data-sid="' + sid + '" data-field="' + field + '">' + escapeHTML(text) + '</p>' +
+      '<button class="speaker" data-sid="' + sid + '" data-lang="' + lang + '" data-field="' + field +
+      '" aria-label="朗讀這句" title="朗讀">' + SPEAKER_SVG + '</button>' +
+      '</div>';
+  }
+
+  function cardHTML(s, noHide) {
+    const on = state.favs.indexOf(s.id) !== -1;
+    return '<article class="card" data-id="' + s.id + '">' +
+      '<div class="card-head">' +
+        '<div class="zh-wrap">' +
+          '<button class="speaker" data-sid="' + s.id + '" data-lang="zh" data-field="zh" aria-label="朗讀中文" title="朗讀">' + SPEAKER_SVG + '</button>' +
+          '<span class="zh-text">' + escapeHTML(s.zh) + '</span>' +
+        '</div>' +
+        '<span class="cat-tag">' + escapeHTML(catName[s.cat] || '') + '</span>' +
+        '<button class="star' + (on ? ' is-on' : '') + '" data-fav="' + s.id + '" aria-label="收藏" aria-pressed="' + on + '">' + (on ? '★' : '☆') + '</button>' +
+      '</div>' +
+      '<div class="pair">' +
+        '<div class="lang-block en"><div class="lang-head"><span class="tag">EN</span><span class="lang-name">English</span></div>' +
+          rowHTML('en-US', 'formal', s.id, 'en.formal', s.en.formal, noHide) +
+          rowHTML('en-US', 'casual', s.id, 'en.casual', s.en.casual, noHide) +
+        '</div>' +
+        '<div class="lang-block ja"><div class="lang-head"><span class="tag">JA</span><span class="lang-name">日本語</span></div>' +
+          rowHTML('ja-JP', 'formal', s.id, 'ja.formal', s.ja.formal, noHide) +
+          rowHTML('ja-JP', 'casual', s.id, 'ja.casual', s.ja.casual, noHide) +
+        '</div>' +
+      '</div>' +
+    '</article>';
+  }
+
+  function renderChips() {
+    const items = [{ key: 'all', name: '全部' }].concat(CATEGORIES);
+    $('#chips').innerHTML = items.map(c =>
+      '<button class="chip-btn' + (state.cat === c.key ? ' is-active' : '') + '" data-cat="' + c.key + '">' +
+      escapeHTML(c.name) + '</button>'
+    ).join('');
+  }
+
+  function renderCards() {
+    const list = filteredList();
+    $('#cards').innerHTML = list.map(cardHTML).join('');
+    $('#empty').hidden = list.length > 0;
+    const parts = ['共 ' + list.length + ' 句'];
+    if (state.practice) parts.push('練習模式：點擊譯文顯示');
+    if (state.favOnly) parts.push('僅看收藏');
+    $('#countText').textContent = parts.join(' · ');
+  }
+
+  function render() {
+    renderChips();
+    renderCards();
+    $('#practiceBtn').setAttribute('aria-pressed', String(state.practice));
+    $('#favBtn').setAttribute('aria-pressed', String(state.favOnly));
+  }
+
+  function findText(sid, field) {
+    const s = SENTENCES.find(x => x.id === sid);
+    if (!s) return '';
+    if (field === 'zh') return s.zh;
+    const [lang, level] = field.split('.');
+    return (s[lang] && s[lang][level]) || '';
+  }
+
+  /* ---------------- 事件綁定 ---------------- */
+  function bindEvents() {
+    $('#chips').addEventListener('click', e => {
+      const btn = e.target.closest('[data-cat]');
+      if (!btn) return;
+      state.cat = btn.dataset.cat;
+      render();
+    });
+
+    let searchTimer = null;
+    $('#searchInput').addEventListener('input', e => {
+      clearTimeout(searchTimer);
+      const val = e.target.value;
+      searchTimer = setTimeout(() => { state.q = val; renderCards(); }, 120);
+    });
+
+    $('#practiceBtn').addEventListener('click', () => {
+      state.practice = !state.practice;
+      saveState();
+      renderCards();
+      $('#practiceBtn').setAttribute('aria-pressed', String(state.practice));
+      toast(state.practice ? '練習模式已開啟：先聽/讀中文，再點擊譯文核對' : '練習模式已關閉');
+    });
+
+    $('#favBtn').addEventListener('click', () => {
+      state.favOnly = !state.favOnly;
+      render();
+      if (state.favOnly && !filteredList().length) toast('還沒有收藏的句子，點句子右上角的 ☆ 收藏');
+    });
+
+    $('#randomBtn').addEventListener('click', () => {
+      const list = filteredList();
+      if (!list.length) { toast('當前篩選下沒有句子'); return; }
+      const pick = list[Math.floor(Math.random() * list.length)];
+      const el = $('#cards').querySelector('[data-id="' + pick.id + '"]');
+      if (!el) return;
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el.classList.remove('flash');
+      void el.offsetWidth;
+      el.classList.add('flash');
+      // 隨機到練習模式下的一句時，自動播放中文
+      if (state.practice) speak(pick.zh, 'zh-CN', el.querySelector('.card-head .speaker'));
+    });
+
+    const onCardClick = e => {
+      const sp = e.target.closest('.speaker');
+      if (sp) {
+        if (sp.dataset.say) speak(sp.dataset.say, sp.dataset.lang, sp);
+        else speak(findText(sp.dataset.sid, sp.dataset.field), sp.dataset.lang, sp);
+        return;
+      }
+      const star = e.target.closest('[data-fav]');
+      if (star) {
+        const id = star.dataset.fav;
+        const i = state.favs.indexOf(id);
+        if (i === -1) state.favs.push(id); else state.favs.splice(i, 1);
+        saveState();
+        star.classList.toggle('is-on', i === -1);
+        star.textContent = i === -1 ? '★' : '☆';
+        star.setAttribute('aria-pressed', String(i === -1));
+        if (state.favOnly) renderCards();
+        return;
+      }
+      const txt = e.target.closest('.txt.is-hidden');
+      if (txt) txt.classList.remove('is-hidden');
+    };
+    $('#cards').addEventListener('click', onCardClick);
+    $('#translateResult').addEventListener('click', onCardClick);
+
+    // 標籤頁
+    $$('.tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        $$('.tab').forEach(t => t.classList.toggle('is-active', t === tab));
+        const name = tab.dataset.tab;
+        $('#panel-library').hidden = name !== 'library';
+        $('#panel-translate').hidden = name !== 'translate';
+        if (hasSynth()) window.speechSynthesis.cancel();
+      });
+    });
+
+    // 設置抽屜
+    const openSheet = () => {
+      $('#sheetMask').hidden = false;
+      $('#sheet').hidden = false;
+      refreshVoices();
+    };
+    const closeSheet = () => {
+      $('#sheetMask').hidden = true;
+      $('#sheet').hidden = true;
+    };
+    $('#settingsBtn').addEventListener('click', openSheet);
+    $('#closeSheet').addEventListener('click', closeSheet);
+    $('#sheetMask').addEventListener('click', closeSheet);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+
+    $('#ttsMode').value = state.ttsMode;
+    $('#ttsMode').addEventListener('change', e => {
+      state.ttsMode = e.target.value;
+      saveState();
+      toast(state.ttsMode === 'online' ? '已改為在線朗讀' : state.ttsMode === 'system' ? '已改為僅系統語音' : '已改為自動選擇');
+    });
+
+    $('#rateRange').value = String(state.rate);
+    $('#rateOut').textContent = state.rate.toFixed(1) + '×';
+    $('#rateRange').addEventListener('input', e => {
+      state.rate = parseFloat(e.target.value);
+      $('#rateOut').textContent = state.rate.toFixed(1) + '×';
+      saveState();
+    });
+
+    ['voiceEn:en', 'voiceJa:ja', 'voiceZh:zh'].forEach(pair => {
+      const [id, base] = pair.split(':');
+      $('#' + id).addEventListener('change', e => {
+        state.voice[base] = e.target.value;
+        saveState();
+        speak(base === 'ja' ? 'これはテストです。' : base === 'en' ? 'This is a test.' : '這是測試。', LANG[base], null);
+      });
+    });
+
+    $('#testBtn').addEventListener('click', () => {
+      toast('正在試聽：先英語，再日語');
+      speak('Good morning. It is a pleasure to meet you.', 'en-US', null, () => {
+        speak('おはようございます。お会いできてうれしいです。', 'ja-JP', null);
+      });
+    });
+
+    if (hasSynth()) {
+      window.speechSynthesis.onvoiceschanged = refreshVoices;
+    }
+  }
+
+  /* ---------------- 自由翻譯 ---------------- */
+  const CONTRACTIONS = [
+    [/\bI am\b/g, "I'm"], [/\bI have\b/g, "I've"], [/\bI will\b/g, "I'll"], [/\bI would\b/g, "I'd"],
+    [/\b(it|that|there|what|he|she|who|here|where|when) is\b/gi, (m, w) => w + "'s"],
+    [/\b(you|we|they) are\b/gi, '$1\'re'], [/\b(you|we|they) have\b/gi, "$1've"],
+    [/\b(you|we|they|he|she|it) will\b/gi, "$1'll"],
+    [/\b(do|does|did|is|are|was|were|have|has|had|could|would|should|must) not\b/gi, "$1n't"],
+    [/\bcan not\b/gi, "can't"], [/\bwill not\b/gi, "won't"],
+    [/\bgoing to\b/gi, 'gonna'], [/\bwant to\b/gi, 'wanna'], [/\bcannot\b/gi, "can't"],
+    [/\bThank you\b/g, 'Thanks'], [/\bthank you\b/g, 'thanks'],
+    [/\bYes\b/g, 'Yeah'], [/\bhello\b/gi, 'hi'],
+    [/\bobtain\b/gi, 'get'], [/\bassist\b/gi, 'help'], [/\brequire\b/gi, 'need'],
+    [/\bpurchase\b/gi, 'buy'], [/\bcommence\b/gi, 'start'], [/\bterminate\b/gi, 'end'],
+    [/\bdemonstrate\b/gi, 'show'], [/\binquire\b/gi, 'ask'], [/\bapproximately\b/gi, 'about'],
+    [/\bsufficient\b/gi, 'enough'], [/\bdifficult\b/gi, 'hard'], [/\bhowever\b/gi, 'but'],
+    [/\btherefore\b/gi, 'so'], [/\bfurthermore\b/gi, 'also'], [/\bregarding\b/gi, 'about'],
+    [/\bchildren\b/gi, 'kids'], [/\bperhaps\b/gi, 'maybe'], [/\bquite\b/gi, 'pretty'],
+    [/\bnevertheless\b/gi, 'still'], [/\bnotify\b/gi, 'tell'], [/\bselect\b/gi, 'pick'],
+    [/\battempt\b/gi, 'try'], [/\bassistance\b/gi, 'help']
+  ];
+
+  const EXPANSIONS = [
+    [/\bcan't\b/gi, 'cannot'], [/\bwon't\b/gi, 'will not'], [/\bshan't\b/gi, 'shall not'],
+    [/\bI'm\b/g, 'I am'], [/\bI've\b/g, 'I have'], [/\bI'll\b/g, 'I will'], [/\bI'd\b/g, 'I would'],
+    [/\b(it|that|there|what|he|she|who|here|where|when)'s\b/gi, (m, w) => w + ' is'],
+    [/\blet's\b/gi, 'let us'],
+    [/\b(you|we|they)'re\b/gi, '$1 are'], [/\b(you|we|they)'ve\b/gi, '$1 have'],
+    [/\b(you|we|they|he|she|it)'ll\b/gi, '$1 will'], [/\b(you|we|they|he|she|it)'d\b/gi, '$1 would'],
+    [/\b(do|does|did|is|are|was|were|have|has|had|could|would|should|must)n't\b/gi, '$1 not'],
+    [/\bgonna\b/gi, 'going to'], [/\bwanna\b/gi, 'want to'], [/\bgotta\b/gi, 'have to'],
+    [/\bkinda\b/gi, 'kind of'], [/\byeah\b/gi, 'yes'], [/\bthanks\b/gi, 'thank you'],
+    [/\bhi\b/gi, 'hello'], [/\bokay\b/gi, 'all right'], [/\bok\b/gi, 'all right']
+  ];
+
+  // 正式書面：把口語化的提問與意願表達換成禮貌說法
+  const FORMAL_POLISH = [
+    [/\bCan you\b/g, 'Could you'], [/\bcan you\b/g, 'could you'],
+    [/\bCan I\b/g, 'May I'], [/\bcan I\b/g, 'may I'],
+    [/\bI want to\b/g, 'I would like to'], [/\bI'd like to\b/g, 'I would like to'],
+    [/\bDo you have\b/g, 'Would you happen to have'],
+    [/\bWhat do you think\b/g, 'What is your opinion'],
+    [/\bA lot of\b/g, 'Many'], [/\ba lot of\b/g, 'many'],
+    [/\bkids\b/gi, 'children'], [/\bbuy\b/gi, 'purchase'], [/\bhelp me\b/gi, 'assist me'],
+    [/\bJust\b/g, 'Merely']
+  ];
+
+  // 日常口語：把書面表達換成更隨意的說法
+  const CASUAL_POLISH = [
+    [/\bCould you\b/g, 'Can you'], [/\bcould you\b/g, 'can you'],
+    [/\bMay I\b/g, 'Can I'], [/\bmay I\b/g, 'can I'],
+    [/\bI would like to\b/g, "I'd like to"], [/\bI would like\b/g, "I'd like"],
+    [/\bIt is\b/g, "It's"], [/\bThere is\b/g, "There's"], [/\bThat is\b/g, "That's"],
+    [/\bWould you happen to have\b/g, 'Do you have'],
+    [/\bWhat is your opinion\b/g, 'What do you think'],
+    [/\bMany\b/g, 'A lot of'], [/\bmany\b/g, 'a lot of'], [/\bMerely\b/g, 'Just']
+  ];
+
+  function applyRules(text, rules) {
+    let out = text;
+    rules.forEach(([re, rep]) => { out = out.replace(re, rep); });
+    return out.replace(/\s{2,}/g, ' ').trim();
+  }
+
+  function capFirst(s) {
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+
+  // 常見動詞：ます形 → [普通形, た形, ない形]
+  const JA_VERBS = {
+    'いたします': ['いたす', 'いたした', 'いたさない'],
+    '行きます': ['行く', '行った', '行かない'],
+    '来ます': ['来る', '来た', '来ない'],
+    'します': ['する', 'した', 'しない'],
+    '食べます': ['食べる', '食べた', '食べない'],
+    '飲みます': ['飲む', '飲んだ', '飲まない'],
+    '見ます': ['見る', '見た', '見ない'],
+    '聞きます': ['聞く', '聞いた', '聞かない'],
+    '言います': ['言う', '言った', '言わない'],
+    '話します': ['話す', '話した', '話さない'],
+    '思います': ['思う', '思った', '思わない'],
+    'わかります': ['わかる', 'わかった', 'わからない'],
+    'あります': ['ある', 'あった', 'ない'],
+    'おります': ['いる', 'いた', 'いない'],
+    'います': ['いる', 'いた', 'いない'],
+    'できます': ['できる', 'できた', 'できない'],
+    '買います': ['買う', '買った', '買わない'],
+    '待ちます': ['待つ', '待った', '待たない'],
+    '使います': ['使う', '使った', '使わない'],
+    '書きます': ['書く', '書いた', '書かない'],
+    '読みます': ['読む', '読んだ', '読まない'],
+    '持ちます': ['持つ', '持った', '持たない'],
+    '知ります': ['知る', '知った', '知らない'],
+    '住みます': ['住む', '住んだ', '住まない'],
+    '働きます': ['働く', '働いた', '働かない'],
+    '休みます': ['休む', '休んだ', '休まない'],
+    '始まります': ['始まる', '始まった', '始まらない'],
+    '終わります': ['終わる', '終わった', '終わらない'],
+    '入ります': ['入る', '入った', '入らない'],
+    '出ます': ['出る', '出た', '出ない'],
+    '帰ります': ['帰る', '帰った', '帰らない'],
+    '起きます': ['起きる', '起きた', '起きない'],
+    '寝ます': ['寝る', '寝た', '寝ない'],
+    '教えます': ['教える', '教えた', '教えない'],
+    '覚えます': ['覚える', '覚えた', '覚えない'],
+    '考えます': ['考える', '考えた', '考えない'],
+    '続けます': ['続ける', '続けた', '続けない'],
+    '止めます': ['止める', '止めた', '止めない'],
+    '調べます': ['調べる', '調べた', '調べない'],
+    '開けます': ['開ける', '開けた', '開けない'],
+    '閉めます': ['閉める', '閉めた', '閉めない'],
+    '入れます': ['入れる', '入れた', '入れない'],
+    '出します': ['出す', '出した', '出さない'],
+    '返します': ['返す', '返した', '返さない'],
+    '貸します': ['貸す', '貸した', '貸さない'],
+    '借ります': ['借りる', '借りた', '借りない'],
+    '送ります': ['送る', '送った', '送らない'],
+    '届きます': ['届く', '届いた', '届かない'],
+    '会います': ['会う', '会った', '会わない'],
+    'なります': ['なる', 'なった', 'ならない'],
+    '変えます': ['変える', '変えた', '変えない'],
+    '決めます': ['決める', '決めた', '決めない'],
+    '頑張ります': ['頑張る', '頑張った', '頑張らない'],
+    '応援します': ['応援する', '応援した', '応援しない'],
+    '練習します': ['練習する', '練習した', '練習しない'],
+    '復習します': ['復習する', '復習した', '復習しない'],
+    '予約します': ['予約する', '予約した', '予約しない'],
+    '確認します': ['確認する', '確認した', '確認しない'],
+    '連絡します': ['連絡する', '連絡した', '連絡しない'],
+    '説明します': ['説明する', '説明した', '説明しない'],
+    '質問します': ['質問する', '質問した', '質問しない'],
+    '参加します': ['参加する', '参加した', '参加しない'],
+    '利用します': ['利用する', '利用した', '利用しない'],
+    '注文します': ['注文する', '注文した', '注文しない'],
+    '支払います': ['支払う', '支払った', '支払わない'],
+    '払います': ['払う', '払った', '払わない'],
+    'かかります': ['かかる', 'かかった', 'かからない'],
+    '申します': ['申す', '申した', '申さない'],
+    'ございます': ['ある', 'あった', 'ない']
+  };
+
+  function jaCasual(text) {
+    let out = text;
+    // 固定說法優先
+    out = out
+      .replace(/おはようございます/g, 'おはよう')
+      .replace(/ありがとうございました/g, 'ありがとう')
+      .replace(/ありがとうございます/g, 'ありがとう')
+      .replace(/お待ちください/g, '待って')
+      .replace(/お願いいたします/g, 'お願い')
+      .replace(/お願いします/g, 'お願い')
+      .replace(/申し訳ありません/g, 'ごめん')
+      .replace(/申し訳ございません/g, 'ごめん')
+      .replace(/すみません/g, 'ごめん')
+      .replace(/ではありませんでした/g, 'じゃなかった')
+      .replace(/ではございませんでした/g, 'じゃなかった')
+      .replace(/ではありません/g, 'じゃない')
+      .replace(/ではございません/g, 'じゃない')
+      .replace(/でございました/g, 'だった')
+      .replace(/でございます/g, 'だ')
+      .replace(/ございました/g, 'あった')
+      .replace(/ございません/g, 'ない')
+      .replace(/ございます/g, 'ある')
+      .replace(/でしょうか/g, 'かな')
+      .replace(/でしょう/g, 'だろう');
+
+    // 動詞替換
+    Object.keys(JA_VERBS).forEach(masu => {
+      const stem = masu.slice(0, -2);
+      const [plain, past, nai] = JA_VERBS[masu];
+      out = out
+        .replace(new RegExp(stem + 'ませんでした', 'g'), nai.slice(0, -2) + 'なかった')
+        .replace(new RegExp(stem + 'ません', 'g'), nai)
+        .replace(new RegExp(stem + 'ました', 'g'), past)
+        .replace(new RegExp(stem + 'ましょう', 'g'), plain.replace(/る$/, 'よう').replace(/う$/, 'おう').replace(/く$/, 'こう').replace(/す$/, 'そう').replace(/つ$/, 'とう').replace(/む$/, 'もう').replace(/ぶ$/, 'ぼう').replace(/ぬ$/, 'のう').replace(/ぐ$/, 'ごう'))
+        .replace(new RegExp(stem + 'ます', 'g'), plain);
+    });
+
+    // でした → だった（保留尚未轉換的 ませんでした）
+    out = out
+      .replace(/ていました/g, 'てた')
+      .replace(/ています/g, 'てる')
+      .replace(/ていた/g, 'てた')
+      .replace(/ている/g, 'てる')
+      .replace(/ですが/g, 'だけど');
+    out = out.replace(/(ません)?でした/g, (m, neg) => (neg ? m : 'だった'));
+    out = out.replace(/(ません)?でしょう/g, (m, neg) => (neg ? m : 'だろう'));
+
+    // です：接形容詞時直接去掉，接名詞/形容動詞時變だ
+    out = out.replace(/(.)です/g, (m, prev) => (/[い]/.test(prev) && /[ぁ-ん]/.test(prev) ? prev : prev + 'だ'));
+
+    return out;
+  }
+
+  // 普通形 → ます形 的反查表（用於把機器翻譯的常體轉成敬體）
+  const JA_REV = (function () {
+    const map = {};
+    Object.keys(JA_VERBS).forEach(function (masu) {
+      const forms = JA_VERBS[masu];
+      const past = masu.replace(/ます$/, 'ました');
+      const neg = masu.replace(/ます$/, 'ません');
+      if (!map[forms[0]]) map[forms[0]] = masu;
+      if (!map[forms[1]]) map[forms[1]] = past;
+      if (!map[forms[2]]) map[forms[2]] = neg;
+    });
+    return map;
+  })();
+
+  // 只處理句末謂語：常體 → 敬體（機器翻譯偶爾直接給常體）
+  function jaPolite(text) {
+    if (/です|ます|でしょう|ございます|ください/.test(text)) return text;
+    const m = text.match(/([^。！？!?]*?)([。！？!?]?)$/);
+    if (!m) return text;
+    const clause = m[1];
+    const tail = m[2];
+    if (!clause) return text;
+    let body = null;
+    if (/だろう$/.test(clause)) body = clause.replace(/だろう$/, 'でしょう');
+    else if (/だった$/.test(clause)) body = clause.replace(/だった$/, 'でした');
+    else if (/じゃない$/.test(clause)) body = clause.replace(/じゃない$/, 'じゃないです');
+    else if (/ではない$/.test(clause)) body = clause.replace(/ではない$/, 'ではないです');
+    else if (/だ$/.test(clause)) body = clause.replace(/だ$/, 'です');
+    else {
+      const keys = Object.keys(JA_REV).sort((a, b) => b.length - a.length);
+      for (let i = 0; i < keys.length; i++) {
+        if (clause.endsWith(keys[i])) {
+          body = clause.slice(0, -keys[i].length) + JA_REV[keys[i]];
+          break;
+        }
+      }
+      if (!body && /[い]$/.test(clause)) body = clause + 'です';
+    }
+    if (!body) return text;
+    return text.slice(0, text.length - clause.length - tail.length) + body + tail;
+  }
+
+  function decodeEntities(str) {
+    const ta = document.createElement('textarea');
+    ta.innerHTML = str;
+    return ta.value;
+  }
+
+  async function gtxTranslate(text, target) {
+    const url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=zh-CN&tl=' +
+      encodeURIComponent(target) + '&dt=t&q=' + encodeURIComponent(text);
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    const out = (data && data[0] ? data[0] : [])
+      .map(seg => (seg && seg[0]) || '')
+      .join('')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (!out) throw new Error('EMPTY');
+    return out;
+  }
+
+  async function myMemoryTranslate(text, target) {
+    const url = 'https://api.mymemory.translated.net/get?q=' +
+      encodeURIComponent(text) + '&langpair=' + encodeURIComponent('zh-CN|' + target);
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    const raw = data && data.responseData && data.responseData.translatedText;
+    if (!raw) throw new Error('EMPTY');
+    const out = decodeEntities(String(raw)).replace(/\s+/g, ' ').trim();
+    if (/MYMEMORY WARNING|QUERY LENGTH LIMIT|INVALID/i.test(out)) throw new Error('LIMIT');
+    return out;
+  }
+
+  async function machineTranslate(text, target) {
+    const providers = [
+      { name: 'Google 翻譯', run: gtxTranslate },
+      { name: 'MyMemory', run: myMemoryTranslate }
+    ];
+    let lastErr = new Error('FAIL');
+    for (let i = 0; i < providers.length; i++) {
+      try {
+        const out = await providers[i].run(text, target);
+        return { text: out, provider: providers[i].name };
+      } catch (e) {
+        lastErr = e;
+      }
+    }
+    throw lastErr;
+  }
+
+  function resultCardHTML(zh, enF, enC, jaF, jaC, note) {
+    return '<article class="card">' +
+      '<div class="card-head"><div class="zh-wrap">' +
+        '<button class="speaker" data-say="' + escapeHTML(zh) + '" data-lang="zh-CN" aria-label="朗讀中文">' + SPEAKER_SVG + '</button>' +
+        '<span class="zh-text">' + escapeHTML(zh) + '</span>' +
+      '</div></div>' +
+      '<div class="pair">' +
+        '<div class="lang-block en"><div class="lang-head"><span class="tag">EN</span><span class="lang-name">English</span></div>' +
+          mtRow('en-US', 'formal', enF) + mtRow('en-US', 'casual', enC) +
+        '</div>' +
+        '<div class="lang-block ja"><div class="lang-head"><span class="tag">JA</span><span class="lang-name">日本語</span></div>' +
+          mtRow('ja-JP', 'formal', jaF) + mtRow('ja-JP', 'casual', jaC) +
+        '</div>' +
+      '</div>' + (note ? '<p class="sheet-note">' + escapeHTML(note) + '</p>' : '') +
+    '</article>';
+  }
+
+  // 先請 AI 直接產出「正式 / 口語」四種說法，語體差異由模型保證
+  function parseRegisters(raw) {
+    const s = String(raw).replace(/```json/gi, '').replace(/```/g, '').trim();
+    const m = s.match(/\{[\s\S]*\}/);
+    if (!m) return null;
+    try {
+      const o = JSON.parse(m[0]);
+      const keys = ['en_formal', 'en_casual', 'ja_formal', 'ja_casual'];
+      for (let i = 0; i < keys.length; i++) {
+        if (typeof o[keys[i]] !== 'string' || !o[keys[i]].trim()) return null;
+      }
+      return {
+        enFormal: o.en_formal.trim(),
+        enCasual: o.en_casual.trim(),
+        jaFormal: o.ja_formal.trim(),
+        jaCasual: o.ja_casual.trim()
+      };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  async function aiTranslate(text) {
+    const prompt = '你是中英日三語翻譯老師。把下面的中文翻譯成英語和日語，每種語言分別給出「正式書面」和「日常口語」兩種說法。' +
+      '正式版用禮貌、書面的表達；口語版用母語者日常聊天會說的自然說法，不要逐字直譯。' +
+      '只輸出 JSON，不要解釋，不要代碼塊，鍵名固定：{"en_formal":"","en_casual":"","ja_formal":"","ja_casual":""}。中文：' + text;
+    const url = 'https://text.pollinations.ai/' + encodeURIComponent(prompt) + '?model=openai';
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 28000) : null;
+    try {
+      const res = await fetch(url, ctrl ? { signal: ctrl.signal } : undefined);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const out = parseRegisters(await res.text());
+      if (!out) throw new Error('PARSE');
+      return out;
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  function mtRow(lang, level, text) {
+    return '<div class="row">' +
+      '<span class="lv ' + level + '">' + (level === 'formal' ? '正式' : '口語') + '</span>' +
+      '<p class="txt">' + escapeHTML(text) + '</p>' +
+      '<button class="speaker" data-say="' + escapeHTML(text) + '" data-lang="' + lang + '" aria-label="朗讀">' + SPEAKER_SVG + '</button>' +
+      '</div>';
+  }
+
+  async function doTranslate() {
+    let text = $('#zhInput').value.trim();
+    if (!text) { toast('請先輸入中文'); $('#zhInput').focus(); return; }
+    if (text.length > 120) {
+      text = text.slice(0, 120);
+      toast('一次最多翻譯 120 字，已截取前半段');
+    }
+    const btn = $('#translateBtn');
+    const box = $('#translateResult');
+    btn.disabled = true;
+    btn.textContent = '翻譯中…';
+    box.innerHTML = '<p class="mt-badge">正在翻譯…（AI 引擎通常需要幾秒）</p>';
+
+    try {
+      try {
+        const ai = await aiTranslate(text);
+        box.innerHTML =
+          '<span class="mt-badge">AI 翻譯 · 正式 / 口語兩版由模型分別生成</span>' +
+          resultCardHTML(text, ai.enFormal, ai.enCasual, ai.jaFormal, ai.jaCasual,
+            '由在線 AI 生成，適合練習；正式場合請再核對。');
+        return;
+      } catch (aiErr) {
+        // AI 不可用時退回機器翻譯 + 規則改寫
+      }
+
+      const [enRes, jaRes] = await Promise.all([
+        machineTranslate(text, 'en'),
+        machineTranslate(text, 'ja')
+      ]);
+      const enRaw = enRes.text;
+      const jaRaw = jaRes.text;
+      const engine = enRes.provider === jaRes.provider
+        ? enRes.provider
+        : enRes.provider + ' / ' + jaRes.provider;
+      const enFormal = capFirst(applyRules(applyRules(enRaw, EXPANSIONS), FORMAL_POLISH));
+      const enCasual = capFirst(applyRules(applyRules(applyRules(enRaw, EXPANSIONS), CASUAL_POLISH), CONTRACTIONS));
+      const jaFormal = jaPolite(jaRaw);
+      const jaCasualOut = jaCasual(jaRaw);
+      const same = [];
+      if (enFormal === enCasual) same.push('英語');
+      if (jaFormal === jaCasualOut) same.push('日語');
+      box.innerHTML =
+        '<span class="mt-badge">翻譯引擎：' + escapeHTML(engine) + ' · 語體由規則轉換</span>' +
+        resultCardHTML(text, enFormal, enCasual, jaFormal, jaCasualOut,
+          '正式版＝禮貌/書面表達，口語版＝日常口語（日語為普通體）；語體差異由規則改寫，僅供練習參考。' +
+          (same.length ? '這句' + same.join('、') + '在機器譯文裡沒有明顯的語體差異。' : ''));
+    } catch (err) {
+      const msg = String(err && err.message);
+      const sims = similarSentences(text);
+      box.innerHTML = '<p class="mt-msg">' +
+        (msg === 'LIMIT' || msg === 'EMPTY'
+          ? '在線翻譯暫時不可用（免費額度用盡或網絡受限）。'
+          : '網絡請求失敗，暫時連不上翻譯服務。') +
+        (sims.length ? '先看下面的相近例句吧。' : '可以回到「句子庫」用現成例句練習。') +
+        '</p>' +
+        (sims.length
+          ? '<span class="mt-badge">句子庫裡的相近例句</span>' + sims.map(s => cardHTML(s, true)).join('')
+          : '');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '翻譯成英 / 日';
+    }
+  }
+
+  /* ---------------- 啟動 ---------------- */
+  function init() {
+    loadState();
+    render();
+    bindEvents();
+    refreshVoices();
+    if (hasSynth()) {
+      // 部分瀏覽器需要稍後才能拿到語音列表
+      setTimeout(refreshVoices, 400);
+      setTimeout(refreshVoices, 1500);
+    }
+
+    $('#translateBtn').addEventListener('click', doTranslate);
+    $('#clearBtn').addEventListener('click', () => {
+      $('#zhInput').value = '';
+      $('#translateResult').innerHTML = '';
+      $('#zhInput').focus();
+    });
+    $('#zhInput').addEventListener('keydown', e => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') doTranslate();
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+})();
+
+</script>
 
 
 </body></html>
